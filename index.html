@@ -3,8 +3,9 @@
 <body><p id="status" role="status">Abriendo página…</p><script>
 (async()=>{'use strict';
 const status=document.getElementById('status');
-const m=location.hash.match(/^#k=([A-Za-z0-9_-]{43})$/);
-// Remove the bearer key from the visible URL before rendering any unencrypted content.
+let m=location.hash.match(/^#k=([A-Za-z0-9_-]{43})$/);
+// Keep the key only for the current tab so reloads work, without exposing it to other sites.
+try{if(m)sessionStorage.setItem('wrapped-key:'+location.pathname,m[1]);else{const saved=sessionStorage.getItem('wrapped-key:'+location.pathname);if(saved&&/^[A-Za-z0-9_-]{43}$/.test(saved))m=[null,saved]}}catch(_){}
 try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
 if(!m){status.textContent='Abre el enlace completo para ver esta página.';return}
 if(!globalThis.crypto||!crypto.subtle){status.textContent='Abre el enlace completo mediante HTTPS en un navegador actualizado.';return}
